@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#176b45"><title>FoodSchool</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--green:#176b45;--mint:#e8f5ed;--orange:#ffb454;--ink:#19352a;--muted:#6c7d74;--bg:#f5f8f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#145c3b,#25875a);color:white;padding:22px 18px 28px;border-radius:0 0 24px 24px}
+.top{display:flex;align-items:center;justify-content:space-between;max-width:980px;margin:auto}.brand{font-size:25px;font-weight:800}.brand span{color:#ffcf80}.tag{font-size:12px;opacity:.9}
+main{max-width:980px;margin:18px auto;padding:0 14px 40px}.tabs{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+button,select,input{font:inherit}button{border:0;border-radius:12px;padding:11px 15px;background:var(--green);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#e4eee7;color:var(--green)}button.orange{background:var(--orange);color:#38270d}button:disabled{opacity:.45}
+.panel,.card{background:white;border-radius:18px;padding:17px;box-shadow:0 4px 16px #153b2410;margin:12px 0}
+h2{font-size:20px;margin:4px 0 12px}h3{font-size:16px;margin:5px 0}p{line-height:1.45}.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.food{border:1px solid #e5eee7;border-radius:15px;padding:14px}.food .emoji{font-size:32px}.price{font-weight:800;color:var(--green);font-size:18px;margin:8px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.field{display:grid;gap:6px;margin:10px 0}.field input,.field select{padding:11px;border:1px solid #d6e2d9;border-radius:10px;background:white;width:100%}
+.pill{display:inline-block;border-radius:20px;padding:5px 9px;background:var(--mint);color:var(--green);font-size:12px;font-weight:700}
+.status{background:#fff2d9;color:#805100}.status.ready{background:#dff5e7;color:#176b45}.status.done{background:#e9edf0;color:#4e5b54}.order{border:1px solid #e5eee7;border-radius:14px;padding:13px;margin:10px 0}
+.notice{padding:12px;border-radius:12px;background:#fff7e8;color:#6e4b0b;font-size:13px}
+.hidden{display:none}.total{font-size:21px;font-weight:800}.foot{text-align:center;color:#829087;font-size:12px;margin:25px}
+@media(max-width:520px){.brand{font-size:22px}.row.mobile{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">🍏 Food<span>School</span></div><div class="tag">Casino escolar · Colegio Nahuelcura</div></div><div class="pill" style="background:#ffffff25;color:white">Versión demostrativa</div></div></header>
+<main>
+<div class="tabs">
+<button id="studentTab" onclick="setView('student')">👨‍🎓 Estudiantes</button>
+<button class="secondary" id="adminTab" onclick="setView('admin')">🍽️ Administración</button>
+</div>
+<section id="studentView">
+<div class="panel">
+<h2>¡Hola! Realiza tu pedido</h2>
+<p class="muted">Consulta el menú, elige tus alimentos y selecciona cuándo retirarlos.</p>
+<div class="grid">
+<div class="field"><label>Nombre del estudiante</label><input id="studentName" placeholder="Ej. Camila Pérez"></div>
+<div class="field"><label>Curso</label><select id="course"><option>1° Básico</option><option>2° Básico</option><option>3° Básico</option><option>4° Básico</option><option>5° Básico</option><option>6° Básico</option><option>7° Básico</option><option>8° Básico</option><option>I Medio</option><option>II Medio</option><option>III Medio</option><option>IV Medio</option></select></div>
+</div></div>
+<div class="panel"><div class="row"><h2>Menú del día</h2><span class="pill">Disponibilidad referencial</span></div><div class="grid" id="menu"></div></div>
+<div class="panel">
+<h2>Tu pedido</h2><div id="cart"><p class="muted">Todavía no agregas productos.</p></div>
+<div class="field"><label>Horario de retiro</label><select id="pickup"><option>Primer recreo</option><option>Segundo recreo</option><option>Horario de almuerzo</option></select></div>
+<div class="row"><span class="total" id="cartTotal">$0</span><button class="orange" onclick="placeOrder()">Confirmar pedido</button></div>
+<p class="muted">Demo: no se realizan pagos reales. El pedido queda guardado en este dispositivo.</p>
+</div>
+<div class="panel"><h2>Seguimiento de mis pedidos</h2><div id="myOrders"><p class="muted">Aún no tienes pedidos registrados en este dispositivo.</p></div></div>
+</section>
+<section id="adminView" class="hidden">
+<div class="panel"><h2>Panel del casino</h2><p class="muted">Pedidos recibidos y control de preparación.</p><div class="grid" id="stats"></div><div id="orders"></div></div>
+<div class="panel"><h2>Productos disponibles</h2><div id="adminMenu"></div><div class="grid"><div class="field"><label>Nuevo alimento</label><input id="newFood" placeholder="Nombre del alimento"></div><div class="field"><label>Precio ($)</label><input id="newPrice" type="number" min="1" placeholder="2500"></div></div><button onclick="addFood()">Agregar alimento</button></div>
+<div class="panel"><h2>🤖 Asistente de demanda</h2><p class="muted">Análisis demostrativo basado en los pedidos guardados en este dispositivo. No utiliza un modelo externo de IA.</p><div id="insights"></div></div>
+</section>
+<div class="foot">FoodSchool · Proyecto escolar de innovación</div>
+</main>
+<script>
+const initialMenu=[
+{id:1,name:"Menú casero",desc:"Plato del día con acompañamiento",price:3500,stock:18,emoji:"🍛"},
+{id:2,name:"Sándwich",desc:"Sándwich preparado del día",price:2200,stock:24,emoji:"🥪"},
+{id:3,name:"Ensalada",desc:"Ensalada fresca",price:1800,stock:12,emoji:"🥗"},
+{id:4,name:"Jugo natural",desc:"Jugo individual",price:1000,stock:20,emoji:"🧃"}
+];
+let menu=JSON.parse(localStorage.getItem("fs_menu")||"null")||initialMenu;
+let orders=JSON.parse(localStorage.getItem("fs_orders")||"[]");
+let cart={};
+const money=n=>"$"+Number(n).toLocaleString("es-CL");
+function save(){localStorage.setItem("fs_menu",JSON.stringify(menu));localStorage.setItem("fs_orders",JSON.stringify(orders))}
+function setView(v){document.getElementById("studentView").classList.toggle("hidden",v!=="student");document.getElementById("adminView").classList.toggle("hidden",v!=="admin");document.getElementById("studentTab").className=v==="student"?"":"secondary";document.getElementById("adminTab").className=v==="admin"?"":"secondary";render()}
+function renderMenu(){document.getElementById("menu").innerHTML=menu.map(p=>`<div class="food"><div class="emoji">${p.emoji||"🍽️"}</div><h3>${esc(p.name)}</h3><p class="muted">${esc(p.desc||"Disponible en el casino")}</p><div class="price">${money(p.price)}</div><div class="row"><span class="muted">Disponibles: ${p.stock}</span><button ${p.stock<1?"disabled":""} onclick="addCart(${p.id})">Agregar +</button></div></div>`).join("")}
+function addCart(id){cart[id]=(cart[id]||0)+1;renderCart()}
+function renderCart(){let entries=Object.entries(cart).filter(([id,q])=>q>0);document.getElementById("cart").innerHTML=entries.length?entries.map(([id,q])=>{let p=menu.find(x=>x.id==id);return `<div class="row"><span>${esc(p.name)} × ${q}</span><span>${money(p.price*q)} <button class="secondary" onclick="changeQty(${id},-1)">−</button> <button class="secondary" onclick="changeQty(${id},1)">+</button></span></div>`}).join(""):"<p class='muted'>Todavía no agregas productos.</p>";document.getElementById("cartTotal").textContent=money(entries.reduce((s,[id,q])=>s+menu.find(x=>x.id==id).price*q,0))}
+function changeQty(id,d){cart[id]=Math.max(0,(cart[id]||0)+d);renderCart()}
+function placeOrder(){let name=document.getElementById("studentName").value.trim();if(!name)return alert("Escribe tu nombre antes de confirmar.");let entries=Object.entries(cart).filter(([id,q])=>q>0);if(!entries.length)return alert("Agrega al menos un producto.");for(let [id,q] of entries){let p=menu.find(x=>x.id==id);if(q>p.stock)return alert("No hay suficiente disponibilidad de "+p.name)}let items=entries.map(([id,q])=>{let p=menu.find(x=>x.id==id);p.stock-=q;return {name:p.name,qty:q,price:p.price}});let total=items.reduce((s,x)=>s+x.qty*x.price,0);orders.unshift({id:Date.now(),name,course:document.getElementById("course").value,items,total,pickup:document.getElementById("pickup").value,time:new Date().toLocaleString("es-CL"),status:"Pedido recibido"});cart={};save();render();alert("¡Pedido confirmado! Puedes revisar su estado en Seguimiento.")}
+function renderOrders(){let mine=orders.filter(o=>o.name.toLowerCase()===(document.getElementById("studentName").value.trim().toLowerCase()));document.getElementById("myOrders").innerHTML=mine.length?mine.map(orderCard).join(""):"<p class='muted'>Aún no hay pedidos para este nombre.</p>";document.getElementById("orders").innerHTML=orders.length?orders.map(o=>`<div class="order"><div class="row mobile"><div><b>${esc(o.name)}</b> · ${esc(o.course)}<div class="muted">${esc(o.time)} · Retiro: ${esc(o.pickup)}</div></div><span class="pill ${o.status==="Pedido listo para retirar"?"ready":o.status==="Pedido entregado"?"done":"status"}">${esc(o.status)}</span></div><p>${o.items.map(i=>`${esc(i.name)} × ${i.qty}`).join(", ")} · <b>${money(o.total)}</b></p><div class="row"><span class="muted">N° ${String(o.id).slice(-6)}</span><select onchange="updateStatus(${o.id},this.value)">${["Pedido recibido","Pedido en preparación","Pedido listo para retirar","Pedido entregado","Pedido cancelado"].map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select></div></div>`).join(""):"<p class='muted'>Todavía no se han recibido pedidos.</p>"}
+function orderCard(o){return `<div class="order"><div class="row"><b>Pedido #${String(o.id).slice(-6)}</b><span class="pill ${o.status==="Pedido listo para retirar"?"ready":""}">${esc(o.status)}</span></div><p>${o.items.map(i=>`${esc(i.name)} × ${i.qty}`).join(", ")}</p><p class="muted">Retiro: ${esc(o.pickup)} · Total: ${money(o.total)}</p></div>`}
+function updateStatus(id,s){let o=orders.find(x=>x.id===id);if(o){o.status=s;save();render()}}
+function renderAdminMenu(){document.getElementById("adminMenu").innerHTML=menu.map(p=>`<div class="row" style="padding:9px 0;border-bottom:1px solid #edf1ed"><span>${esc(p.name)} · ${money(p.price)} · ${p.stock} disponibles</span><button class="secondary" onclick="changeStock(${p.id})">Cambiar stock</button></div>`).join("")}
+function changeStock(id){let p=menu.find(x=>x.id===id);let n=prompt("Nuevo stock para "+p.name,p.stock);if(n!==null&&Number.isInteger(+n)&&+n>=0){p.stock=+n;save();render()}}
+function addFood(){let n=document.getElementById("newFood").value.trim(),p=Number(document.getElementById("newPrice").value);if(!n||p<=0)return alert("Ingresa nombre y precio válido.");menu.push({id:Date.now(),name:n,desc:"Nuevo producto",price:p,stock:10,emoji:"🍽️"});document.getElementById("newFood").value="";document.getElementById("newPrice").value="";save();render()}
+function renderInsights(){let count={};orders.filter(o=>o.status!=="Pedido cancelado").forEach(o=>o.items.forEach(i=>count[i.name]=(count[i.name]||0)+i.qty));let sorted=Object.entries(count).sort((a,b)=>b[1]-a[1]);let total=orders.filter(o=>o.status!=="Pedido cancelado").length;document.getElementById("stats").innerHTML=[["Pedidos registrados",orders.length],["En preparación",orders.filter(o=>o.status==="Pedido en preparación").length],["Listos para retirar",orders.filter(o=>o.status==="Pedido listo para retirar").length],["Ventas registradas",money(orders.filter(o=>o.status!=="Pedido cancelado").reduce((s,o)=>s+o.total,0))]].map(x=>`<div class="food"><div class="muted">${x[0]}</div><div class="price">${x[1]}</div></div>`).join("");document.getElementById("insights").innerHTML=total?`<p><b>Productos más solicitados:</b> ${sorted.slice(0,3).map(x=>`${esc(x[0])} (${x[1]})`).join(", ")||"Sin datos"}.</p><p><b>Recomendación:</b> ${sorted.length?`priorizar la preparación de ${esc(sorted[0][0])} según los pedidos registrados.`:"registrar pedidos para generar recomendaciones."}</p><div class="notice">Estas recomendaciones son estadísticas simples del historial local. Para predicciones reales se necesitaría conectar una base de datos y un servicio de IA.</div>`:`<div class="notice">Aún no hay pedidos suficientes. Cuando se registren compras, aquí aparecerán tendencias y recomendaciones.</div>`}
+function render(){renderMenu();renderCart();renderOrders();renderAdminMenu();renderInsights()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+document.getElementById("studentName").addEventListener("input",renderOrders);
+render();
+if("serviceWorker" in navigator && location.protocol!=="file:"){navigator.serviceWorker.register("./sw.js").catch(()=>{})}
+</script>
+</body></html>
